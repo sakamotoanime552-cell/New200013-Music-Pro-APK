@@ -1,4 +1,4 @@
-name: Build New200013 Music Pro v37 APK
+name: Build New200013 Music Pro v38 APK
 
 on:
   push:
@@ -33,7 +33,7 @@ jobs:
       - name: Auto-Extract Latest Source ZIP
         run: |
           if [ ! -f "settings.gradle" ] && [ ! -f "settings.gradle.kts" ]; then
-            ZIP_FILE=$(find . -maxdepth 2 -name "*v37*.zip" | head -n 1)
+            ZIP_FILE=$(find . -maxdepth 2 -name "*v38*.zip" | head -n 1)
             if [ -z "$ZIP_FILE" ]; then
               ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | sort -V | tail -n 1)
             fi
@@ -67,9 +67,9 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-v37-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          key: ${{ runner.os }}-gradle-v38-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
           restore-keys: |
-            ${{ runner.os }}-gradle-v37-
+            ${{ runner.os }}-gradle-v38-
             ${{ runner.os }}-gradle-
 
       - name: Ensure Gradle Wrapper Exists
@@ -92,7 +92,7 @@ jobs:
       - name: Upload APK Artifact (@new200013)
         uses: actions/upload-artifact@v4
         with:
-          name: New200013-Music-Pro-v37-APK
+          name: New200013-Music-Pro-v38-APK
           path: release_apks/*.apk
           retention-days: 30
           compression-level: 1

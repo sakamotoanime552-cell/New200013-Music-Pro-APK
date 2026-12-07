@@ -1,4 +1,4 @@
-name: Build New200013 Music Pro APK
+name: Build New200013 Music Pro v37 APK
 
 on:
   push:
@@ -14,12 +14,12 @@ env:
 
 jobs:
   build:
-    name: Build Android APK (@new200013)
+    name: Build Max-Upgrade 175MB+ APK (@new200013)
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
     steps:
-      - name: Free Runner Disk Space
+      - name: Maximize Runner Disk Space
         run: |
           df -h
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost || true
@@ -30,10 +30,13 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Auto-Extract Source ZIP (if present)
+      - name: Auto-Extract Latest Source ZIP
         run: |
           if [ ! -f "settings.gradle" ] && [ ! -f "settings.gradle.kts" ]; then
-            ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | sort -V | tail -n 1)
+            ZIP_FILE=$(find . -maxdepth 2 -name "*v37*.zip" | head -n 1)
+            if [ -z "$ZIP_FILE" ]; then
+              ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | sort -V | tail -n 1)
+            fi
             if [ -n "$ZIP_FILE" ]; then
               echo "Extracting $ZIP_FILE..."
               unzip -q -o "$ZIP_FILE" -d extracted_src
@@ -41,9 +44,6 @@ jobs:
               if [ -n "$TOP_DIR" ]; then
                 cp -rf "$TOP_DIR"/* .
                 cp -rf "$TOP_DIR"/.github . 2>/dev/null || true
-              else
-                cp -rf extracted_src/* .
-                cp -rf extracted_src/.github . 2>/dev/null || true
               fi
             fi
           fi
@@ -55,7 +55,7 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: 'temurin'
 
-      - name: Install Android SDK Platform & Build-Tools
+      - name: Install Android Build-Tools & Platform 34
         run: |
           SDKMGR="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMGR" --licenses > /dev/null || true
@@ -67,8 +67,9 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          key: ${{ runner.os }}-gradle-v37-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
           restore-keys: |
+            ${{ runner.os }}-gradle-v37-
             ${{ runner.os }}-gradle-
 
       - name: Ensure Gradle Wrapper Exists
@@ -78,7 +79,7 @@ jobs:
           fi
           chmod +x ./gradlew
 
-      - name: Assemble Debug APK
+      - name: Assemble Debug APK (~175 MB)
         run: |
           ./gradlew assembleDebug --no-daemon --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx6144m -XX:MaxMetaspaceSize=1536m -Dfile.encoding=UTF-8"
 
@@ -91,7 +92,7 @@ jobs:
       - name: Upload APK Artifact (@new200013)
         uses: actions/upload-artifact@v4
         with:
-          name: New200013-Music-Pro-APK
+          name: New200013-Music-Pro-v37-APK
           path: release_apks/*.apk
           retention-days: 30
           compression-level: 1

@@ -1,4 +1,4 @@
-name: Build New200013 Music Pro v39 APK
+name: Build New200013 Music Pro v40 APK
 
 on:
   push:
@@ -33,7 +33,7 @@ jobs:
       - name: Auto-Extract Latest Source ZIP
         run: |
           if [ ! -f "settings.gradle" ] && [ ! -f "settings.gradle.kts" ]; then
-            ZIP_FILE=$(find . -maxdepth 2 -name "*v39*.zip" | head -n 1)
+            ZIP_FILE=$(find . -maxdepth 2 -name "*v40*.zip" | head -n 1)
             if [ -z "$ZIP_FILE" ]; then
               ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | sort -V | tail -n 1)
             fi
@@ -67,9 +67,9 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-v39-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          key: ${{ runner.os }}-gradle-v40-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
           restore-keys: |
-            ${{ runner.os }}-gradle-v39-
+            ${{ runner.os }}-gradle-v40-
             ${{ runner.os }}-gradle-
 
       - name: Ensure Gradle Wrapper Exists
@@ -83,16 +83,17 @@ jobs:
         run: |
           ./gradlew assembleDebug --no-daemon --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx6144m -XX:MaxMetaspaceSize=1536m -Dfile.encoding=UTF-8"
 
-      - name: Collect Built APKs
+      - name: Collect & Verify Built APKs
         run: |
           mkdir -p release_apks
           find app/build/outputs/apk -name "*.apk" -exec cp -v {} release_apks/ \;
           ls -lh release_apks/
+          sha256sum release_apks/*.apk || true
 
       - name: Upload APK Artifact (@new200013)
         uses: actions/upload-artifact@v4
         with:
-          name: New200013-Music-Pro-v39-APK
+          name: New200013-Music-Pro-v40-APK
           path: release_apks/*.apk
           retention-days: 30
-          compression-level: 1
+          compression-level: 0

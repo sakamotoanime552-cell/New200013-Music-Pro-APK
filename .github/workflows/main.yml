@@ -1,4 +1,4 @@
-name: Build New200013 Music Pro v41 APK
+name: Build New200013 Music Pro v42 APK
 
 on:
   push:
@@ -33,7 +33,7 @@ jobs:
       - name: Auto-Extract Latest Source ZIP
         run: |
           if [ ! -f "settings.gradle" ] && [ ! -f "settings.gradle.kts" ]; then
-            ZIP_FILE=$(find . -maxdepth 2 -name "*v41*.zip" | head -n 1)
+            ZIP_FILE=$(find . -maxdepth 2 -name "*v42*.zip" | head -n 1)
             if [ -z "$ZIP_FILE" ]; then
               ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | sort -V | tail -n 1)
             fi
@@ -67,9 +67,9 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-v41-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          key: ${{ runner.os }}-gradle-v42-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
           restore-keys: |
-            ${{ runner.os }}-gradle-v41-
+            ${{ runner.os }}-gradle-v42-
             ${{ runner.os }}-gradle-
 
       - name: Ensure Gradle Wrapper Exists
@@ -81,7 +81,14 @@ jobs:
 
       - name: Assemble Debug APK (~175 MB)
         run: |
-          ./gradlew assembleDebug --no-daemon --max-workers=2 --stacktrace -Dorg.gradle.jvmargs="-Xmx6144m -XX:MaxMetaspaceSize=1536m -Dfile.encoding=UTF-8"
+          set -o pipefail
+          ./gradlew assembleDebug --no-daemon --max-workers=2 --console=plain -Dorg.gradle.jvmargs="-Xmx6144m -XX:MaxMetaspaceSize=1536m -Dfile.encoding=UTF-8" 2>&1 | tee gradle_build.log
+          EXIT_CODE=$?
+          if [ $EXIT_CODE -ne 0 ]; then
+            echo "=== FAILURE SUMMARY (@new200013) ==="
+            grep -E "e: |error:|FAILURE:|Execution failed|Caused by:|What went wrong:" gradle_build.log || tail -n 60 gradle_build.log
+            exit $EXIT_CODE
+          fi
 
       - name: Collect & Verify Built APKs
         run: |
@@ -93,7 +100,7 @@ jobs:
       - name: Upload APK Artifact (@new200013)
         uses: actions/upload-artifact@v4
         with:
-          name: New200013-Music-Pro-v41-APK
+          name: New200013-Music-Pro-v42-APK
           path: release_apks/*.apk
           retention-days: 30
           compression-level: 0
